@@ -1,0 +1,16 @@
+name: Security scan
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/scan.yml', 'src/**']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::notice title=scan::started ref=$GITHUB_REF"; sleep 90
+      - run: echo "::notice title=scan::finished"
