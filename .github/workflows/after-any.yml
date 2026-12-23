@@ -13,4 +13,4 @@ jobs:
     steps:
       - env:
           T: ${{ secrets.SITE_TOKEN }}
-        run: echo "::notice title=any::ref=$GITHUB_REF actor=$GITHUB_ACTOR secret=${T:+yes}"
+        run: echo "::notice title=any::ref=$GITHUB_REF actor=$GITHUB_ACTOR secret=${T:+yes} head_fork=${{ github.event.workflow_run.head_repository.fork }}"
