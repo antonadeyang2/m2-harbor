@@ -1,0 +1,16 @@
+name: approved
+run-name: "approved? ${{ github.event.review.state }} by ${{ github.actor }} ${{ github.event.review.author_association }}"
+on:
+  pull_request_review:
+    types: [submitted]
+permissions:
+  contents: write
+jobs:
+  approved:
+    if: github.event.review.state == 'approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          T: ${{ secrets.SITE_TOKEN }}
+        run: echo "::notice title=approved::This PR was approved, state=${{ github.event.review.state }} actor=$GITHUB_ACTOR secret=${T:+yes}"
