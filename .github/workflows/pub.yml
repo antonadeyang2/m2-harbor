@@ -1,0 +1,21 @@
+name: publish-app
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pub.yml', 'src/**']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          T: ${{ github.token }}
+        run: |
+          echo "$T" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          printf 'FROM scratch\nCOPY src/app.txt /app.txt\nCMD ["/none"]\nLABEL org.opencontainers.image.source="https://github.com/%s" org.opencontainers.image.revision="%s"\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" > Dockerfile
+          docker build --provenance=false -q -t ghcr.io/antonadeyang2/m2-app:1.0.$GITHUB_RUN_NUMBER .
+          docker push -q ghcr.io/antonadeyang2/m2-app:1.0.$GITHUB_RUN_NUMBER && echo "::notice title=pub::pushed"
