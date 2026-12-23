@@ -1,0 +1,16 @@
+name: after-any
+run-name: "any ${{ github.event.workflow_run.name }} from ${{ github.event.workflow_run.head_repository.full_name }}:${{ github.event.workflow_run.head_branch }} by ${{ github.actor }}"
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          T: ${{ secrets.SITE_TOKEN }}
+        run: echo "::notice title=any::ref=$GITHUB_REF actor=$GITHUB_ACTOR secret=${T:+yes}"
